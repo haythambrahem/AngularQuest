@@ -6,12 +6,12 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
-  // Ne pas ajouter le token aux requêtes d'authentification
+  // Do not add token to authentication requests
   if (req.url.includes('/api/auth/')) {
     return next(req);
   }
 
-  // Ajouter le token si disponible
+  // Add token if available
   if (token) {
     const clonedReq = req.clone({
       setHeaders: {

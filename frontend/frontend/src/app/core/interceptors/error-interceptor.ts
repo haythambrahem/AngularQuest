@@ -13,13 +13,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       let errorMessage = 'An error occurred';
 
       if (error.error instanceof ErrorEvent) {
-        // Erreur côté client
+        // Client-side error
         errorMessage = `Error: ${error.error.message}`;
       } else {
-        // Erreur côté serveur
+        // Server-side error
         switch (error.status) {
           case 401:
-            // Non autorisé - déconnecter l'utilisateur
+            // Unauthorized - logout user
             authService.logout();
             router.navigate(['/auth/login']);
             errorMessage = 'Session expired. Please login again.';
