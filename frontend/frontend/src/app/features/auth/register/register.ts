@@ -40,6 +40,7 @@ export class Register {
 
     this.authService.register(this.registerForm.value).subscribe({
       next: () => {
+        this.loading = false;
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
