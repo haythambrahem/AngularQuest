@@ -1,17 +1,17 @@
 package com.angularquest.backend.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -19,26 +19,81 @@ import lombok.ToString;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
-@ToString(exclude = "password")
 public class User {
-
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false, unique = true)
+    
+    @Column(unique = true, nullable = false)
     private String username;
-
-    @Column(nullable = false, unique = true)
+    
+    @Column(unique = true, nullable = false)
     private String email;
-
-    /**
-     * The password field stores a hashed password.
-     * Password hashing should be performed at the service layer using
-     * Spring Security's PasswordEncoder (e.g., BCryptPasswordEncoder)
-     * before persisting the user entity.
-     */
+    
     @Column(nullable = false)
     private String password;
+    
+    private String firstName;
+    private String lastName;
+    private String avatar;
+    
+    @Column(nullable = false)
+    private Integer level = 1;
+    
+    @Column(nullable = false)
+    private Integer totalXp = 0;
+    
+    @Column(nullable = false)
+    private Integer currentStreak = 0;
+    
+    @Column(nullable = false)
+    private Integer longestStreak = 0;
+    
+    @Column(nullable = false)
+    private Integer hearts = 5;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.USER;
+    
+    @Column(nullable = false)
+    private Boolean isActive = true;
+    
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+    
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+    
+    private LocalDateTime lastLoginAt;
+    
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Progress> progressList = new HashSet<>();
+    
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "user_achievements",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "achievement_id")
+    )
+    private Set<Achievement> achievements = new HashSet<>();
+    
+    public enum Role {
+        USER, ADMIN, MODERATOR
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id != null && Objects.equals(id, user.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }
