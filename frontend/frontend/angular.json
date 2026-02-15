@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-monaco-editor-v2/assets/monaco",
+                "output": "/assets/monaco"
               }
             ],
             "styles": [
