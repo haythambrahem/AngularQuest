@@ -2,18 +2,21 @@ package com.angularquest.backend.model.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Table(name = "progress", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"user_id", "lesson_id"})
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Progress {
@@ -64,5 +67,18 @@ public class Progress {
         IN_PROGRESS,
         COMPLETED,
         MASTERED
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Progress progress = (Progress) o;
+        return id != null && Objects.equals(id, progress.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

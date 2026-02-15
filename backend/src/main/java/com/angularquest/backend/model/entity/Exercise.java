@@ -2,12 +2,16 @@ package com.angularquest.backend.model.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.Objects;
 
 @Entity
 @Table(name = "exercises")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Exercise {
@@ -42,8 +46,20 @@ public class Exercise {
     @Column(length = 10000)
     private String solution;
     
+    /**
+     * Test cases stored in JSON format.
+     * Expected schema:
+     * [
+     *   {
+     *     "input": "test input value",
+     *     "expectedOutput": "expected output value",
+     *     "description": "Description of the test case"
+     *   },
+     *   ...
+     * ]
+     */
     @Column(length = 10000)
-    private String testCases; // JSON format
+    private String testCases;
     
     @Column(length = 5000)
     private String hint;
@@ -58,5 +74,18 @@ public class Exercise {
         BUG_FIX,
         DRAG_AND_DROP,
         TRUE_FALSE
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Exercise exercise = (Exercise) o;
+        return id != null && Objects.equals(id, exercise.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
