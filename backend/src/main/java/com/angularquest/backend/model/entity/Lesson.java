@@ -21,6 +21,7 @@ import java.util.Set;
 @AllArgsConstructor
 public class Lesson {
     
+     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
