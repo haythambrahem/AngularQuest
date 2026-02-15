@@ -1,8 +1,8 @@
 package com.angularquest.backend.model.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -22,5 +22,5 @@ public class LessonDTO {
     private String thumbnailUrl;
     private LocalDateTime createdAt;
     private Integer exerciseCount;
-    private String userStatus;
+    private String userStatus; // NOT_STARTED, IN_PROGRESS, COMPLETED
 }

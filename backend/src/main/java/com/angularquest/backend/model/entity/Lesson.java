@@ -1,29 +1,27 @@
 package com.angularquest.backend.model.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "lessons")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Lesson {
     
-    public enum Category {
-        BASICS, COMPONENTS, DIRECTIVES, SERVICES, ROUTING, FORMS, HTTP, TESTING, ADVANCED
-    }
-    
-    public enum Difficulty {
-        BEGINNER, INTERMEDIATE, ADVANCED
-    }
-    
+     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,33 +29,73 @@ public class Lesson {
     @Column(nullable = false)
     private String title;
     
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 1000)
     private String description;
     
+    @Column(nullable = false)
     private Integer orderIndex;
     
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Difficulty difficulty = Difficulty.BEGINNER;
     
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Category category;
     
-    private Integer xpReward = 100;
+    @Column(nullable = false)
+    private Integer xpReward = 50;
     
-    private Integer estimatedMinutes;
+    @Column(nullable = false)
+    private Integer estimatedMinutes = 10;
     
+    @Column(nullable = false)
     private Boolean isPublished = false;
     
+    @Column(length = 5000)
+    private String theory;
+    
+    private String videoUrl;
     private String thumbnailUrl;
     
+    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Exercise> exercises = new HashSet<>();
+    
+    @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
     
-    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Exercise> exercises = new ArrayList<>();
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
     
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
+    public enum Difficulty {
+        BEGINNER, INTERMEDIATE, ADVANCED, EXPERT
+    }
+    
+    public enum Category {
+        BASICS,
+        COMPONENTS,
+        DIRECTIVES,
+        SERVICES,
+        ROUTING,
+        FORMS,
+        HTTP,
+        STATE_MANAGEMENT,
+        TESTING,
+        PERFORMANCE,
+        BEST_PRACTICES
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Lesson lesson = (Lesson) o;
+        return id != null && Objects.equals(id, lesson.id);
+    }
+    
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
