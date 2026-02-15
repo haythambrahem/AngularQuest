@@ -17,13 +17,13 @@ public class UserService {
     
     public UserDTO getUserByUsername(String username) {
         User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found with username: " + username));
         return mapToDTO(user);
     }
     
     public UserDTO getUserById(Long id) {
         User user = userRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
         return mapToDTO(user);
     }
     

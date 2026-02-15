@@ -9,6 +9,15 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Security configuration for the application.
+ * 
+ * This is a stateless REST API using JWT Bearer token authentication.
+ * CSRF protection is disabled because:
+ * 1. The API uses stateless session management (no session cookies)
+ * 2. Authentication is done via JWT tokens in Authorization headers
+ * 3. CSRF attacks exploit session cookies, which are not used here
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -21,7 +30,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            // CSRF is disabled for this stateless REST API using JWT authentication.
+            // CSRF protection is not necessary because we don't use session cookies.
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
@@ -31,3 +42,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
+
