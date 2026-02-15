@@ -14,6 +14,7 @@ public class AuthResponse {
     
     public AuthResponse(String token, UserDTO user) {
         this.token = token;
+        this.type = "Bearer";
         this.user = user;
     }
 }
