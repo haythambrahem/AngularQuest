@@ -1,0 +1,74 @@
+.code-editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+
+.editor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #3e3e3e;
+}
+
+.toolbar-left {
+  .editor-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 10px;
+
+  button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-reset {
+    background: #424242;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background: #505050;
+    }
+  }
+
+  .btn-run {
+    background: #4caf50;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background: #66bb6a;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.editor-wrapper {
+  flex: 1;
+  overflow: hidden;
+
+  ngx-monaco-editor {
+    height: 100%;
+  }
+}
