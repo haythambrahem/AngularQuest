@@ -1,13 +1,15 @@
 package com.angularquest.backend.controller;
 
 import com.angularquest.backend.model.dto.ProgressDTO;
+import com.angularquest.backend.model.dto.StartLessonRequest;
+import com.angularquest.backend.model.dto.UpdateProgressRequest;
 import com.angularquest.backend.service.ProgressService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/progress")
@@ -18,19 +20,18 @@ public class ProgressController {
     private ProgressService progressService;
     
     @PostMapping("/start")
-    public ResponseEntity<ProgressDTO> startLesson(@RequestBody Map<String, Long> request) {
-        Long userId = request.get("userId");
-        Long lessonId = request.get("lessonId");
-        ProgressDTO progress = progressService.startLesson(userId, lessonId);
+    public ResponseEntity<ProgressDTO> startLesson(@Valid @RequestBody StartLessonRequest request) {
+        ProgressDTO progress = progressService.startLesson(request.getUserId(), request.getLessonId());
         return ResponseEntity.ok(progress);
     }
     
     @PutMapping("/update")
-    public ResponseEntity<ProgressDTO> updateProgress(@RequestBody Map<String, Object> request) {
-        Long userId = ((Number) request.get("userId")).longValue();
-        Long lessonId = ((Number) request.get("lessonId")).longValue();
-        Integer correctAnswers = ((Number) request.get("correctAnswers")).intValue();
-        ProgressDTO progress = progressService.updateProgress(userId, lessonId, correctAnswers);
+    public ResponseEntity<ProgressDTO> updateProgress(@Valid @RequestBody UpdateProgressRequest request) {
+        ProgressDTO progress = progressService.updateProgress(
+            request.getUserId(), 
+            request.getLessonId(), 
+            request.getCorrectAnswers()
+        );
         return ResponseEntity.ok(progress);
     }
     

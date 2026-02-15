@@ -34,19 +34,31 @@ public class LessonController {
     }
     
     @GetMapping("/category/{category}")
-    public ResponseEntity<List<LessonDTO>> getLessonsByCategory(@PathVariable String category) {
+    public ResponseEntity<?> getLessonsByCategory(@PathVariable String category) {
         Long userId = getCurrentUserId();
-        Lesson.Category lessonCategory = Lesson.Category.valueOf(category.toUpperCase());
-        List<LessonDTO> lessons = lessonService.getLessonsByCategory(lessonCategory, userId);
-        return ResponseEntity.ok(lessons);
+        try {
+            Lesson.Category lessonCategory = Lesson.Category.valueOf(category.toUpperCase());
+            List<LessonDTO> lessons = lessonService.getLessonsByCategory(lessonCategory, userId);
+            return ResponseEntity.ok(lessons);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse("Invalid category: " + category + ". Valid categories are: " + 
+                    java.util.Arrays.toString(Lesson.Category.values())));
+        }
     }
     
     @GetMapping("/difficulty/{difficulty}")
-    public ResponseEntity<List<LessonDTO>> getLessonsByDifficulty(@PathVariable String difficulty) {
+    public ResponseEntity<?> getLessonsByDifficulty(@PathVariable String difficulty) {
         Long userId = getCurrentUserId();
-        Lesson.Difficulty lessonDifficulty = Lesson.Difficulty.valueOf(difficulty.toUpperCase());
-        List<LessonDTO> lessons = lessonService.getLessonsByDifficulty(lessonDifficulty, userId);
-        return ResponseEntity.ok(lessons);
+        try {
+            Lesson.Difficulty lessonDifficulty = Lesson.Difficulty.valueOf(difficulty.toUpperCase());
+            List<LessonDTO> lessons = lessonService.getLessonsByDifficulty(lessonDifficulty, userId);
+            return ResponseEntity.ok(lessons);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse("Invalid difficulty: " + difficulty + ". Valid difficulties are: " + 
+                    java.util.Arrays.toString(Lesson.Difficulty.values())));
+        }
     }
     
     @PostMapping
@@ -73,5 +85,22 @@ public class LessonController {
             return ((com.angularquest.backend.model.entity.User) authentication.getPrincipal()).getId();
         }
         return null;
+    }
+    
+    // Inner class for error responses
+    static class ErrorResponse {
+        private String message;
+        
+        public ErrorResponse(String message) {
+            this.message = message;
+        }
+        
+        public String getMessage() {
+            return message;
+        }
+        
+        public void setMessage(String message) {
+            this.message = message;
+        }
     }
 }

@@ -14,14 +14,26 @@ export interface TestResult {
   message: string;
 }
 
+/**
+ * Service for executing and validating code in a sandboxed environment.
+ * 
+ * ⚠️ SECURITY WARNING: This service uses the Function constructor for code execution,
+ * which poses security risks as it can access the global scope. This implementation
+ * is intended for DEVELOPMENT and DEMO purposes only.
+ * 
+ * For PRODUCTION use, code execution should be moved to a secure backend environment
+ * with proper sandboxing (e.g., Docker containers, WebAssembly, or isolated VMs).
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class CodeExecutionService {
   
   /**
-   * Execute TypeScript/JavaScript code in a sandboxed environment
-   * Note: For production, this should be executed on the backend
+   * Execute TypeScript/JavaScript code in a sandboxed environment.
+   * 
+   * ⚠️ WARNING: Uses Function constructor - NOT SAFE for production.
+   * For production, this should be executed on a secure backend service.
    */
   executeCode(code: string): Observable<CodeExecutionResult> {
     const startTime = performance.now();
@@ -38,8 +50,8 @@ export class CodeExecutionService {
         info: (...args: unknown[]) => logs.push('[INFO] ' + args.map(arg => String(arg)).join(' '))
       };
 
-      // Execute the code in a sandboxed environment
-      // Note: This is a simplified implementation. For production, use a backend service
+      // Execute the code using Function constructor
+      // WARNING: This approach has security implications - use backend execution in production
       const fn = new Function('console', code);
       fn(sandboxConsole);
       
@@ -63,7 +75,10 @@ export class CodeExecutionService {
   }
 
   /**
-   * Run test cases against the submitted code
+   * Run test cases against the submitted code.
+   * 
+   * ⚠️ WARNING: Uses Function constructor - NOT SAFE for production.
+   * For production, test execution should be on a secure backend service.
    */
   runTests(code: string, testCases: string[]): Observable<TestResult[]> {
     const results: TestResult[] = [];
@@ -72,6 +87,7 @@ export class CodeExecutionService {
       const testCase = testCases[i];
       try {
         const fullCode = `${code}\n${testCase}`;
+        // WARNING: Function constructor execution - use backend in production
         const fn = new Function(fullCode);
         fn();
         results.push({
@@ -92,11 +108,15 @@ export class CodeExecutionService {
   }
 
   /**
-   * Validate TypeScript syntax (basic validation)
+   * Validate TypeScript/JavaScript syntax.
+   * 
+   * ⚠️ WARNING: Uses Function constructor for basic validation.
+   * For proper TypeScript validation, consider using a TypeScript parser library.
    */
   validateSyntax(code: string): Observable<{ valid: boolean; errors: string[] }> {
     try {
       // Basic syntax validation using Function constructor
+      // WARNING: This has security implications - consider using a parser library in production
       new Function(code);
       return of({ valid: true, errors: [] });
     } catch (error) {
