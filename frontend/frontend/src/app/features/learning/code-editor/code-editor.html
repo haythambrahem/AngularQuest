@@ -1,1 +1,22 @@
-<p>code-editor works!</p>
+<div class="code-editor-container">
+  <div class="editor-toolbar">
+    <div class="toolbar-left">
+      <span class="editor-title">Code Editor</span>
+    </div>
+    <div class="toolbar-right">
+      <button class="btn-reset" (click)="resetCode()" [disabled]="readOnly">
+        Reset
+      </button>
+      <button class="btn-run" (click)="onRunClick()" [disabled]="readOnly">
+        ▶ Run
+      </button>
+    </div>
+  </div>
+  <div class="editor-wrapper">
+    <ngx-monaco-editor
+      [options]="editorOptions"
+      [(ngModel)]="code"
+      (ngModelChange)="onCodeChange($event)">
+    </ngx-monaco-editor>
+  </div>
+</div>
