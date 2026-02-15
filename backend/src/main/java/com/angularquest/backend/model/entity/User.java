@@ -7,14 +7,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode
+@ToString(exclude = "password")
 public class User {
 
     @Id
@@ -27,6 +33,12 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    /**
+     * The password field stores a hashed password.
+     * Password hashing should be performed at the service layer using
+     * Spring Security's PasswordEncoder (e.g., BCryptPasswordEncoder)
+     * before persisting the user entity.
+     */
     @Column(nullable = false)
     private String password;
 }
