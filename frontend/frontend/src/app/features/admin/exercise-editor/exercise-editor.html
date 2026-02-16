@@ -13,7 +13,8 @@
         </div>
         <div class="header-right">
           <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
-          <button type="button" class="btn-primary" [disabled]="saving || !isFormValid" (click)="saveExercise()">
+          <button type="button" class="btn-primary" [disabled]="saving || !isFormValid" (click)="saveExercise()"
+            [attr.aria-label]="saving ? 'Saving exercise in progress' : 'Save exercise'">
             {{ saving ? 'Saving...' : 'Save Exercise' }}
           </button>
         </div>
@@ -29,13 +30,15 @@
             <div class="form-group">
               <label for="title">Title <span class="required">*</span></label>
               <input type="text" id="title" formControlName="title"
-                [class.error]="exerciseForm.get('title')?.touched && exerciseForm.get('title')?.invalid">
+                [class.error]="exerciseForm.get('title')?.touched && exerciseForm.get('title')?.invalid"
+                [attr.aria-invalid]="exerciseForm.get('title')?.touched && exerciseForm.get('title')?.invalid">
               <span class="help-text">A clear, descriptive title for the exercise</span>
             </div>
             <div class="form-group">
               <label for="points">Points <span class="required">*</span></label>
               <input type="number" id="points" formControlName="points" min="1"
-                [class.error]="exerciseForm.get('points')?.touched && exerciseForm.get('points')?.invalid">
+                [class.error]="exerciseForm.get('points')?.touched && exerciseForm.get('points')?.invalid"
+                [attr.aria-invalid]="exerciseForm.get('points')?.touched && exerciseForm.get('points')?.invalid">
               <span class="help-text">Points awarded for completing this exercise</span>
             </div>
           </div>
@@ -43,7 +46,8 @@
           <div class="form-group full-width">
             <label for="description">Description <span class="required">*</span></label>
             <textarea id="description" formControlName="description" rows="3"
-              [class.error]="exerciseForm.get('description')?.touched && exerciseForm.get('description')?.invalid"></textarea>
+              [class.error]="exerciseForm.get('description')?.touched && exerciseForm.get('description')?.invalid"
+              [attr.aria-invalid]="exerciseForm.get('description')?.touched && exerciseForm.get('description')?.invalid"></textarea>
             <span class="help-text">A brief description of what this exercise covers</span>
           </div>
 
@@ -65,7 +69,8 @@
           <div class="form-group full-width">
             <label for="question">Question Text <span class="required">*</span></label>
             <textarea id="question" formControlName="question" rows="5"
-              [class.error]="exerciseForm.get('question')?.touched && exerciseForm.get('question')?.invalid"></textarea>
+              [class.error]="exerciseForm.get('question')?.touched && exerciseForm.get('question')?.invalid"
+              [attr.aria-invalid]="exerciseForm.get('question')?.touched && exerciseForm.get('question')?.invalid"></textarea>
             <span class="help-text">The question or task description shown to the user</span>
           </div>
 
@@ -105,7 +110,8 @@
             <div class="form-group full-width">
               <label for="solution">Solution <span class="required">*</span></label>
               <textarea id="solution" formControlName="solution" rows="4"
-                [class.error]="exerciseForm.get('solution')?.touched && exerciseForm.get('solution')?.invalid"></textarea>
+                [class.error]="exerciseForm.get('solution')?.touched && exerciseForm.get('solution')?.invalid"
+                [attr.aria-invalid]="exerciseForm.get('solution')?.touched && exerciseForm.get('solution')?.invalid"></textarea>
               <span class="help-text">The correct answer or solution</span>
             </div>
           </section>
