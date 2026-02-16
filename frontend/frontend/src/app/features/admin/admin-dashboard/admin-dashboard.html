@@ -1,0 +1,77 @@
+@if (loading) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading admin dashboard...</p>
+  </div>
+} @else {
+  <div class="admin-dashboard">
+    <header class="admin-header">
+      <h1>Admin Dashboard</h1>
+      <button class="btn-primary" (click)="createNewLesson()">+ New Lesson</button>
+    </header>
+
+    <!-- Stats Section -->
+    @if (stats) {
+      <section class="stats-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>{{ stats.totalLessons }}</h3>
+            <p>Total Lessons</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ stats.publishedLessons }}</h3>
+            <p>Published Lessons</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ stats.totalExercises }}</h3>
+            <p>Total Exercises</p>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Lessons Table -->
+    <section class="lessons-section">
+      <h2>Manage Lessons</h2>
+      <div class="table-container">
+        <table class="lessons-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Difficulty</th>
+              <th>Exercises</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lesson of lessons; track lesson.id) {
+              <tr>
+                <td>{{ lesson.orderIndex }}</td>
+                <td>{{ lesson.title }}</td>
+                <td>{{ lesson.category }}</td>
+                <td>{{ lesson.difficulty }}</td>
+                <td>{{ lesson.exerciseCount }}</td>
+                <td>
+                  <span class="status-badge" [class.published]="lesson.isPublished">
+                    {{ lesson.isPublished ? 'Published' : 'Draft' }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="btn-icon" title="Edit" (click)="editLesson(lesson)">✏️</button>
+                  <button class="btn-icon" title="Toggle Publish" (click)="togglePublish(lesson)">
+                    {{ lesson.isPublished ? '📤' : '📥' }}
+                  </button>
+                  <button class="btn-icon" title="Duplicate" (click)="duplicateLesson(lesson)">📋</button>
+                  <button class="btn-icon danger" title="Delete" (click)="deleteLesson(lesson)">🗑️</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}
