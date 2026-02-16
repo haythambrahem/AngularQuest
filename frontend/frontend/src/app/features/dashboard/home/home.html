@@ -15,6 +15,9 @@
         <div class="user-info">
           @if (currentUser) {
             <span class="username">{{ currentUser.username }}</span>
+            @if (currentUser.role === 'ADMIN') {
+              <a routerLink="/admin" class="btn-admin">Admin</a>
+            }
           }
           <button class="btn-logout" (click)="logout()">Logout</button>
         </div>
