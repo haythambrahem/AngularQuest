@@ -4,99 +4,180 @@
     <p>Loading lesson...</p>
   </div>
 } @else {
-  <div class="lesson-editor">
+  <div class="lesson-editor-container">
     <header class="editor-header">
-      <h1>{{ isEditMode ? 'Edit Lesson' : 'Create New Lesson' }}</h1>
+      <div class="header-content">
+        <div class="header-left">
+          <h1>{{ isEditMode ? 'Edit Lesson' : 'Create New Lesson' }}</h1>
+          <p>{{ isEditMode ? 'Update lesson details and manage exercises' : 'Fill in the details to create a new lesson' }}</p>
+        </div>
+        <div class="header-right">
+          <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
+          <button type="button" class="btn-primary" [disabled]="saving || !isFormValid" (click)="saveLesson()">
+            {{ saving ? 'Saving...' : 'Save Lesson' }}
+          </button>
+        </div>
+      </div>
+
+      @if (isEditMode) {
+        <nav class="tabs">
+          <button class="tab" [class.active]="currentTab === 'details'" (click)="currentTab = 'details'">
+            📝 Details
+          </button>
+          <button class="tab" [class.active]="currentTab === 'exercises'" (click)="currentTab = 'exercises'">
+            📚 Exercises ({{ exercises.length }})
+          </button>
+        </nav>
+      }
     </header>
 
-    <form class="editor-form" (ngSubmit)="save()">
-      <div class="form-group">
-        <label for="title">Title</label>
-        <input type="text" id="title" [(ngModel)]="lesson.title" name="title" required>
-      </div>
-
-      <div class="form-group">
-        <label for="description">Description</label>
-        <textarea id="description" [(ngModel)]="lesson.description" name="description" rows="3"></textarea>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="category">Category</label>
-          <select id="category" [(ngModel)]="lesson.category" name="category">
-            @for (cat of categories; track cat) {
-              <option [value]="cat">{{ cat }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="difficulty">Difficulty</label>
-          <select id="difficulty" [(ngModel)]="lesson.difficulty" name="difficulty">
-            @for (diff of difficulties; track diff) {
-              <option [value]="diff">{{ diff }}</option>
-            }
-          </select>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="orderIndex">Order Index</label>
-          <input type="number" id="orderIndex" [(ngModel)]="lesson.orderIndex" name="orderIndex" min="1">
-        </div>
-
-        <div class="form-group">
-          <label for="xpReward">XP Reward</label>
-          <input type="number" id="xpReward" [(ngModel)]="lesson.xpReward" name="xpReward" min="0">
-        </div>
-
-        <div class="form-group">
-          <label for="estimatedMinutes">Estimated Minutes</label>
-          <input type="number" id="estimatedMinutes" [(ngModel)]="lesson.estimatedMinutes" name="estimatedMinutes" min="1">
-        </div>
-      </div>
-
-      <div class="form-group checkbox">
-        <label>
-          <input type="checkbox" [(ngModel)]="lesson.isPublished" name="isPublished">
-          Published
-        </label>
-      </div>
-
-      <div class="form-actions">
-        <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
-        <button type="submit" class="btn-primary" [disabled]="saving">
-          {{ saving ? 'Saving...' : 'Save Lesson' }}
-        </button>
-      </div>
-    </form>
-
-    <!-- Exercises Section (only for existing lessons) -->
-    @if (isEditMode && lessonId) {
-      <section class="exercises-section">
-        <div class="section-header">
-          <h2>Exercises</h2>
-          <button type="button" class="btn-primary" (click)="addExercise()">+ Add Exercise</button>
-        </div>
-
-        @if (exercises.length > 0) {
-          <div class="exercises-list">
-            @for (exercise of exercises; track exercise.id) {
-              <div class="exercise-item" (click)="editExercise(exercise)">
-                <span class="exercise-order">{{ exercise.orderIndex }}</span>
-                <div class="exercise-info">
-                  <h4>{{ exercise.title }}</h4>
-                  <span class="exercise-type">{{ exercise.type }}</span>
-                </div>
-                <span class="exercise-points">{{ exercise.points }} pts</span>
+    <main class="editor-main">
+      @if (currentTab === 'details') {
+        <form class="lesson-form" [formGroup]="lessonForm">
+          <!-- Basic Information -->
+          <section class="form-section">
+            <h2>Basic Information</h2>
+            <div class="form-row">
+              <div class="form-group full-width">
+                <label for="title">Title <span class="required">*</span></label>
+                <input type="text" id="title" formControlName="title" [class.error]="lessonForm.get('title')?.touched && lessonForm.get('title')?.invalid">
+                @if (lessonForm.get('title')?.touched && lessonForm.get('title')?.invalid) {
+                  <span class="error-message">Title is required (min 3 characters)</span>
+                }
               </div>
-            }
+            </div>
+            <div class="form-row">
+              <div class="form-group full-width">
+                <label for="description">Description <span class="required">*</span></label>
+                <textarea id="description" formControlName="description" rows="3" [class.error]="lessonForm.get('description')?.touched && lessonForm.get('description')?.invalid"></textarea>
+                @if (lessonForm.get('description')?.touched && lessonForm.get('description')?.invalid) {
+                  <span class="error-message">Description is required (min 10 characters)</span>
+                }
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Category <span class="required">*</span></label>
+                <select id="category" formControlName="category">
+                  @for (cat of categories; track cat) {
+                    <option [value]="cat">{{ cat }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="difficulty">Difficulty <span class="required">*</span></label>
+                <select id="difficulty" formControlName="difficulty">
+                  @for (diff of difficulties; track diff) {
+                    <option [value]="diff">{{ diff }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="xpReward">XP Reward <span class="required">*</span></label>
+                <input type="number" id="xpReward" formControlName="xpReward" min="10">
+                <span class="help-text">Points earned upon completion</span>
+              </div>
+              <div class="form-group">
+                <label for="estimatedMinutes">Estimated Minutes <span class="required">*</span></label>
+                <input type="number" id="estimatedMinutes" formControlName="estimatedMinutes" min="1">
+                <span class="help-text">Approximate time to complete</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Content Section -->
+          <section class="form-section">
+            <h2>Content</h2>
+            <div class="form-row">
+              <div class="form-group full-width">
+                <label for="theory">Theory Content</label>
+                <textarea id="theory" formControlName="theory" rows="8"></textarea>
+                <span class="help-text">Markdown supported for formatting</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Media Section -->
+          <section class="form-section">
+            <h2>Media</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="videoUrl">Video URL</label>
+                <input type="text" id="videoUrl" formControlName="videoUrl" placeholder="https://...">
+                <span class="help-text">Optional video tutorial link</span>
+              </div>
+              <div class="form-group">
+                <label for="thumbnailUrl">Thumbnail URL</label>
+                <input type="text" id="thumbnailUrl" formControlName="thumbnailUrl" placeholder="https://...">
+                <span class="help-text">Preview image for the lesson</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Publishing Section -->
+          <section class="form-section">
+            <h2>Publishing</h2>
+            <div class="form-group-checkbox">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="isPublished">
+                <span class="checkbox-text">
+                  <strong>Publish Lesson</strong>
+                  <small>When published, the lesson will be visible to all users</small>
+                </span>
+              </label>
+            </div>
+          </section>
+        </form>
+      }
+
+      @if (currentTab === 'exercises' && isEditMode) {
+        <section class="exercises-section">
+          <div class="section-header">
+            <h2>Exercises</h2>
+            <button type="button" class="btn-primary" (click)="createExercise()">+ Add Exercise</button>
           </div>
-        } @else {
-          <p class="no-exercises">No exercises yet. Add your first exercise!</p>
-        }
-      </section>
-    }
+
+          @if (exercises.length > 0) {
+            <div class="exercises-list">
+              @for (exercise of exercises; track exercise.id; let i = $index) {
+                <div class="exercise-card">
+                  <div class="exercise-order">
+                    <span class="order-number">{{ i + 1 }}</span>
+                    <div class="order-controls">
+                      <button class="btn-icon" (click)="moveExercise(i, 'up')" [disabled]="i === 0">▲</button>
+                      <button class="btn-icon" (click)="moveExercise(i, 'down')" [disabled]="i === exercises.length - 1">▼</button>
+                    </div>
+                  </div>
+                  <div class="exercise-content" (click)="editExercise(exercise)">
+                    <div class="exercise-header">
+                      <span class="exercise-type-icon">{{ getExerciseTypeIcon(exercise.type) }}</span>
+                      <h3>{{ exercise.title }}</h3>
+                    </div>
+                    <p class="exercise-description">{{ exercise.description }}</p>
+                    <div class="exercise-meta">
+                      <span class="meta-badge">{{ exercise.type }}</span>
+                      <span class="meta-points">{{ exercise.points }} pts</span>
+                    </div>
+                  </div>
+                  <div class="exercise-actions">
+                    <button class="btn-icon btn-edit" (click)="editExercise(exercise)">✏️</button>
+                    <button class="btn-icon btn-delete" (click)="deleteExercise(exercise)">🗑️</button>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <span class="empty-icon">📚</span>
+              <h3>No exercises yet</h3>
+              <p>Add exercises to make this lesson interactive</p>
+              <button type="button" class="btn-primary" (click)="createExercise()">+ Create First Exercise</button>
+            </div>
+          }
+        </section>
+      }
+    </main>
   </div>
 }

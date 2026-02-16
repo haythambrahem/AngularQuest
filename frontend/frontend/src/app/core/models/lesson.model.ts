@@ -8,6 +8,8 @@ export interface Lesson {
   xpReward: number;
   estimatedMinutes: number;
   isPublished: boolean;
+  theory?: string;
+  videoUrl?: string;
   thumbnailUrl?: string;
   createdAt: string;
   exerciseCount: number;
