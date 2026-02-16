@@ -13,10 +13,6 @@
     </div>
   </div>
   <div class="editor-wrapper">
-    <ngx-monaco-editor
-      [options]="editorOptions"
-      [(ngModel)]="code"
-      (ngModelChange)="onCodeChange($event)">
-    </ngx-monaco-editor>
+    <div #editorContainer class="monaco-editor-container"></div>
   </div>
 </div>
