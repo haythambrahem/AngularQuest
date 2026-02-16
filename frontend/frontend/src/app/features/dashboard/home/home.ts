@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from '../../../core/services/auth';
 import { UserService } from '../../../core/services/user';
 import { LessonService } from '../../../core/services/lesson';
@@ -16,17 +17,19 @@ import { Progress } from '../../../core/models/progress.model';
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
-export class Home implements OnInit {
+export class Home implements OnInit, OnDestroy {
   currentUser: User | null = null;
   lessons: Lesson[] = [];
   userProgress: Progress[] = [];
   completedLessonsCount: number = 0;
   loading = true;
 
-  // Stats calculées
+  // Calculated stats
   nextLevelXp: number = 0;
   xpProgress: number = 0;
   recentLessons: Lesson[] = [];
+
+  private destroy$ = new Subject<void>();
 
   constructor(
     private authService: AuthService,
@@ -40,48 +43,61 @@ export class Home implements OnInit {
     this.loadDashboardData();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   loadDashboardData(): void {
     this.loading = true;
 
-    // Charger l'utilisateur courant
-    this.authService.currentUser$.subscribe(user => {
-      this.currentUser = user;
-      if (user) {
-        this.calculateXpProgress();
-        this.loadUserProgress(user.id);
-      }
-    });
+    // Load current user
+    this.authService.currentUser$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        this.currentUser = user;
+        if (user) {
+          this.calculateXpProgress();
+          this.loadUserProgress(user.id);
+        }
+      });
 
-    // Charger toutes les leçons
-    this.lessonService.getAllLessons().subscribe({
-      next: (lessons) => {
-        this.lessons = lessons;
-        this.recentLessons = lessons.slice(0, 6);
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Error loading lessons:', err);
-        this.loading = false;
-      }
-    });
+    // Load all lessons
+    this.lessonService.getAllLessons()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (lessons) => {
+          this.lessons = lessons;
+          this.recentLessons = lessons.slice(0, 6);
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Error loading lessons:', err);
+          this.loading = false;
+        }
+      });
   }
 
   loadUserProgress(userId: number): void {
-    // Charger la progression
-    this.progressService.getUserProgress(userId).subscribe({
-      next: (progress) => {
-        this.userProgress = progress;
-      },
-      error: (err) => console.error('Error loading progress:', err)
-    });
+    // Load progress
+    this.progressService.getUserProgress(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (progress) => {
+          this.userProgress = progress;
+        },
+        error: (err) => console.error('Error loading progress:', err)
+      });
 
-    // Charger le nombre de leçons complétées
-    this.progressService.getCompletedLessonsCount(userId).subscribe({
-      next: (count) => {
-        this.completedLessonsCount = count;
-      },
-      error: (err) => console.error('Error loading completed count:', err)
-    });
+    // Load completed lessons count
+    this.progressService.getCompletedLessonsCount(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (count) => {
+          this.completedLessonsCount = count;
+        },
+        error: (err) => console.error('Error loading completed count:', err)
+      });
   }
 
   calculateXpProgress(): void {
@@ -90,7 +106,7 @@ export class Home implements OnInit {
     const currentLevel = this.currentUser.level;
     const currentXp = this.currentUser.totalXp;
 
-    // 100 XP par niveau
+    // 100 XP per level
     const xpForCurrentLevel = (currentLevel - 1) * 100;
     this.nextLevelXp = currentLevel * 100;
 
@@ -101,12 +117,14 @@ export class Home implements OnInit {
   startLesson(lesson: Lesson): void {
     if (!this.currentUser) return;
 
-    this.progressService.startLesson(this.currentUser.id, lesson.id).subscribe({
-      next: () => {
-        this.router.navigate(['/learning/lesson', lesson.id]);
-      },
-      error: (err) => console.error('Error starting lesson:', err)
-    });
+    this.progressService.startLesson(this.currentUser.id, lesson.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/learning/lesson', lesson.id]);
+        },
+        error: (err) => console.error('Error starting lesson:', err)
+      });
   }
 
   getDifficultyColor(difficulty: string): string {
