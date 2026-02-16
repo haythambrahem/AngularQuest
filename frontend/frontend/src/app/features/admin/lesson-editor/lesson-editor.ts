@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AdminService } from '../../../core/services/admin';
+import { LessonService } from '../../../core/services/lesson';
 import { ExerciseService } from '../../../core/services/exercise';
 import { Lesson, Category, Difficulty } from '../../../core/models/lesson.model';
 import { Exercise, ExerciseType } from '../../../core/models/exercise.model';
@@ -33,6 +34,7 @@ export class LessonEditorComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private adminService: AdminService,
+    private lessonService: LessonService,
     private exerciseService: ExerciseService
   ) {
     this.lessonForm = this.fb.group({
@@ -64,27 +66,22 @@ export class LessonEditorComponent implements OnInit {
 
     this.loading = true;
 
-    this.adminService.getAllLessons().subscribe({
-      next: (lessons) => {
-        const lesson = lessons.find(l => l.id === this.lessonId);
+    this.lessonService.getLessonById(this.lessonId).subscribe({
+      next: (lesson) => {
+        this.lessonForm.patchValue({
+          title: lesson.title,
+          description: lesson.description,
+          category: lesson.category,
+          difficulty: lesson.difficulty,
+          xpReward: lesson.xpReward,
+          estimatedMinutes: lesson.estimatedMinutes,
+          theory: lesson.theory || '',
+          videoUrl: lesson.videoUrl || '',
+          thumbnailUrl: lesson.thumbnailUrl || '',
+          isPublished: lesson.isPublished
+        });
 
-        if (lesson) {
-          this.lessonForm.patchValue({
-            title: lesson.title,
-            description: lesson.description,
-            category: lesson.category,
-            difficulty: lesson.difficulty,
-            xpReward: lesson.xpReward,
-            estimatedMinutes: lesson.estimatedMinutes,
-            theory: lesson.theory || '',
-            videoUrl: lesson.videoUrl || '',
-            thumbnailUrl: lesson.thumbnailUrl || '',
-            isPublished: lesson.isPublished
-          });
-
-          this.loadExercises();
-        }
-
+        this.loadExercises();
         this.loading = false;
       },
       error: (err) => {
