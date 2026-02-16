@@ -68,7 +68,8 @@
   flex: 1;
   overflow: hidden;
 
-  ngx-monaco-editor {
+  .monaco-editor-container {
     height: 100%;
+    width: 100%;
   }
 }
