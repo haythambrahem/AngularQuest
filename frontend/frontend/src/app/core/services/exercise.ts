@@ -30,4 +30,11 @@ export class ExerciseService {
   deleteExercise(id: number): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${id}`);
   }
+
+  validateAnswer(exerciseId: number, answer: string): Observable<{ correct: boolean; message: string }> {
+    return this.http.post<{ correct: boolean; message: string }>(
+      `${this.API_URL}/${exerciseId}/validate`,
+      { answer }
+    );
+  }
 }

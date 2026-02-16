@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { Leaderboard } from './leaderboard';
 
@@ -8,7 +10,11 @@ describe('Leaderboard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Leaderboard]
+      imports: [Leaderboard],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     })
     .compileComponents();
 

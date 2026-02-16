@@ -1,1 +1,54 @@
-<p>achievements works!</p>
+<div class="achievements-container">
+  <header class="achievements-header">
+    <h1>🏆 Achievements</h1>
+    <p>Collect badges and earn rewards</p>
+    @if (!loading && !error) {
+      <div class="progress-summary">
+        <span class="unlocked-count">{{ getUnlockedCount() }} / {{ allAchievements.length }}</span>
+        <span class="label">Unlocked</span>
+      </div>
+    }
+  </header>
+
+  @if (loading) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading achievements...</p>
+    </div>
+  } @else if (error) {
+    <div class="error-container">
+      <p class="error-message">{{ error }}</p>
+      <button class="btn-retry" (click)="loadAchievements()">Retry</button>
+    </div>
+  } @else {
+    <div class="achievements-grid">
+      @for (achievement of allAchievements; track achievement.id) {
+        <div class="achievement-card" [class.unlocked]="achievement.isUnlocked" [class.secret]="achievement.isSecret && !achievement.isUnlocked">
+          <div class="achievement-tier" [style.backgroundColor]="getTierColor(achievement.tier)">
+            {{ getTierEmoji(achievement.tier) }}
+          </div>
+          <div class="achievement-content">
+            @if (achievement.isSecret && !achievement.isUnlocked) {
+              <h3>🔒 Secret Achievement</h3>
+              <p>Keep playing to unlock this hidden achievement!</p>
+            } @else {
+              <h3>{{ achievement.title }}</h3>
+              <p>{{ achievement.description }}</p>
+            }
+            <div class="achievement-meta">
+              <span class="tier-badge" [style.borderColor]="getTierColor(achievement.tier)">
+                {{ achievement.tier }}
+              </span>
+              <span class="points">+{{ achievement.points }} XP</span>
+            </div>
+          </div>
+          @if (achievement.isUnlocked) {
+            <div class="unlocked-badge">
+              ✓ Unlocked
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

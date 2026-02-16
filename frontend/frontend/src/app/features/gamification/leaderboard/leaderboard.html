@@ -1,1 +1,69 @@
-<p>leaderboard works!</p>
+<div class="leaderboard-container">
+  <header class="leaderboard-header">
+    <h1>🏆 Leaderboard</h1>
+    <p>Top players ranked by XP</p>
+  </header>
+
+  @if (loading) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading leaderboard...</p>
+    </div>
+  } @else if (error) {
+    <div class="error-container">
+      <p class="error-message">{{ error }}</p>
+      <button class="btn-retry" (click)="loadLeaderboard()">Retry</button>
+    </div>
+  } @else {
+    <!-- Podium Section -->
+    <section class="podium-section">
+      <div class="podium">
+        @for (user of getPodiumUsers(); track user.id; let i = $index) {
+          <div class="podium-place" [class]="getPositionClass(i)">
+            <div class="user-avatar">
+              @if (user.avatar) {
+                <img [src]="user.avatar" [alt]="user.username">
+              } @else {
+                <div class="avatar-placeholder">{{ user.username.charAt(0).toUpperCase() }}</div>
+              }
+            </div>
+            <div class="medal">{{ getMedalEmoji(i) }}</div>
+            <div class="user-name">{{ user.username }}</div>
+            <div class="user-xp">{{ user.totalXp }} XP</div>
+            <div class="user-level">Level {{ user.level }}</div>
+            <div class="podium-stand" [class]="getPositionClass(i)">
+              <span class="position">{{ i + 1 }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Rankings Table -->
+    <section class="rankings-section">
+      <h2>Rankings</h2>
+      <div class="rankings-table">
+        @for (user of getRemainingUsers(); track user.id; let i = $index) {
+          <div class="ranking-row">
+            <div class="rank">#{{ i + 4 }}</div>
+            <div class="user-info">
+              <div class="avatar-small">
+                @if (user.avatar) {
+                  <img [src]="user.avatar" [alt]="user.username">
+                } @else {
+                  <span>{{ user.username.charAt(0).toUpperCase() }}</span>
+                }
+              </div>
+              <span class="username">{{ user.username }}</span>
+            </div>
+            <div class="stats">
+              <span class="level">Lvl {{ user.level }}</span>
+              <span class="xp">{{ user.totalXp }} XP</span>
+              <span class="streak">🔥 {{ user.currentStreak }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>
