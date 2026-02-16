@@ -4,6 +4,7 @@ import { Subject, takeUntil, forkJoin } from 'rxjs';
 import { GamificationService } from '../../../core/services/gamification';
 import { AuthService } from '../../../core/services/auth';
 import { Achievement, AchievementTier } from '../../../core/models/achievement.model';
+import { getTierColor, getTierEmoji } from '../../../shared/constants/achievement.constants';
 
 @Component({
   selector: 'app-achievements',
@@ -87,24 +88,10 @@ export class Achievements implements OnInit, OnDestroy {
   }
 
   getTierColor(tier: AchievementTier | string): string {
-    const colors: { [key: string]: string } = {
-      'BRONZE': '#CD7F32',
-      'SILVER': '#C0C0C0',
-      'GOLD': '#FFD700',
-      'PLATINUM': '#E5E4E2',
-      'DIAMOND': '#B9F2FF'
-    };
-    return colors[tier] || '#999';
+    return getTierColor(tier);
   }
 
   getTierEmoji(tier: AchievementTier | string): string {
-    const emojis: { [key: string]: string } = {
-      'BRONZE': '🥉',
-      'SILVER': '🥈',
-      'GOLD': '🥇',
-      'PLATINUM': '💎',
-      'DIAMOND': '👑'
-    };
-    return emojis[tier] || '🏅';
+    return getTierEmoji(tier);
   }
 }

@@ -5,6 +5,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { GamificationService } from '../../../core/services/gamification';
 import { User } from '../../../core/models/user.model';
 
+const DEFAULT_LEADERBOARD_SIZE = 10;
+
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
@@ -34,7 +36,7 @@ export class Leaderboard implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
 
-    this.gamificationService.getLeaderboard(10)
+    this.gamificationService.getLeaderboard(DEFAULT_LEADERBOARD_SIZE)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (users) => {

@@ -12,6 +12,8 @@ import { Lesson } from '../../../core/models/lesson.model';
 import { Exercise, ExerciseType } from '../../../core/models/exercise.model';
 import { CodeEditor } from '../code-editor/code-editor';
 
+const DEFAULT_HEARTS = 5;
+
 @Component({
   selector: 'app-lesson-view',
   standalone: true,
@@ -32,9 +34,10 @@ export class LessonView implements OnInit, OnDestroy {
   feedbackMessage = '';
   showHint = false;
   correctAnswersCount = 0;
+  attemptedCount = 0;
 
   // Hearts/Lives
-  hearts = 5;
+  hearts = DEFAULT_HEARTS;
 
   private destroy$ = new Subject<void>();
   private lessonId: number | null = null;
@@ -123,6 +126,7 @@ export class LessonView implements OnInit, OnDestroy {
   submitAnswer(): void {
     if (!this.currentExercise) return;
 
+    this.attemptedCount++;
     this.exerciseService.validateAnswer(this.currentExercise.id, this.userAnswer)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
