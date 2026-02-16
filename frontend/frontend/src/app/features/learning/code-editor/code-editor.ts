@@ -5,6 +5,7 @@ import type * as Monaco from 'monaco-editor';
 
 @Component({
   selector: 'app-code-editor',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './code-editor.html',
   styleUrl: './code-editor.scss',
