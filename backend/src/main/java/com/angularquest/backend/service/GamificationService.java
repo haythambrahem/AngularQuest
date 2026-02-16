@@ -28,22 +28,22 @@ public class GamificationService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
-        // Vérifier First Lesson
+        // Check First Lesson
         if (!hasAchievement(user, "FIRST_LESSON")) {
             if (user.getTotalXp() >= 50) {
                 awardAchievement(user, "FIRST_LESSON");
             }
         }
         
-        // Vérifier Week Streak
+        // Check Week Streak
         if (!hasAchievement(user, "STREAK_7")) {
             if (user.getCurrentStreak() >= 7) {
                 awardAchievement(user, "STREAK_7");
             }
         }
         
-        // Vérifier Perfect Score
-        // Logique à implémenter selon vos besoins
+        // Check Perfect Score
+        // Logic to be implemented based on requirements
     }
     
     private boolean hasAchievement(User user, String code) {
@@ -58,13 +58,11 @@ public class GamificationService {
         user.getAchievements().add(achievement);
         user.setTotalXp(user.getTotalXp() + achievement.getPoints());
         
-        // Recalculer le niveau
+        // Recalculate level
         int newLevel = (user.getTotalXp() / 100) + 1;
         user.setLevel(newLevel);
         
         userRepository.save(user);
-        
-        System.out.println("🏆 Achievement unlocked: " + achievement.getTitle() + " for user " + user.getUsername());
     }
     
     public List<AchievementDTO> getAllAchievements() {
