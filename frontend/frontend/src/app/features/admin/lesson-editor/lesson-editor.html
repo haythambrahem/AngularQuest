@@ -1,0 +1,102 @@
+@if (loading) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading lesson...</p>
+  </div>
+} @else {
+  <div class="lesson-editor">
+    <header class="editor-header">
+      <h1>{{ isEditMode ? 'Edit Lesson' : 'Create New Lesson' }}</h1>
+    </header>
+
+    <form class="editor-form" (ngSubmit)="save()">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" [(ngModel)]="lesson.title" name="title" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" [(ngModel)]="lesson.description" name="description" rows="3"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" [(ngModel)]="lesson.category" name="category">
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" [(ngModel)]="lesson.difficulty" name="difficulty">
+            @for (diff of difficulties; track diff) {
+              <option [value]="diff">{{ diff }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="orderIndex">Order Index</label>
+          <input type="number" id="orderIndex" [(ngModel)]="lesson.orderIndex" name="orderIndex" min="1">
+        </div>
+
+        <div class="form-group">
+          <label for="xpReward">XP Reward</label>
+          <input type="number" id="xpReward" [(ngModel)]="lesson.xpReward" name="xpReward" min="0">
+        </div>
+
+        <div class="form-group">
+          <label for="estimatedMinutes">Estimated Minutes</label>
+          <input type="number" id="estimatedMinutes" [(ngModel)]="lesson.estimatedMinutes" name="estimatedMinutes" min="1">
+        </div>
+      </div>
+
+      <div class="form-group checkbox">
+        <label>
+          <input type="checkbox" [(ngModel)]="lesson.isPublished" name="isPublished">
+          Published
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save Lesson' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Exercises Section (only for existing lessons) -->
+    @if (isEditMode && lessonId) {
+      <section class="exercises-section">
+        <div class="section-header">
+          <h2>Exercises</h2>
+          <button type="button" class="btn-primary" (click)="addExercise()">+ Add Exercise</button>
+        </div>
+
+        @if (exercises.length > 0) {
+          <div class="exercises-list">
+            @for (exercise of exercises; track exercise.id) {
+              <div class="exercise-item" (click)="editExercise(exercise)">
+                <span class="exercise-order">{{ exercise.orderIndex }}</span>
+                <div class="exercise-info">
+                  <h4>{{ exercise.title }}</h4>
+                  <span class="exercise-type">{{ exercise.type }}</span>
+                </div>
+                <span class="exercise-points">{{ exercise.points }} pts</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="no-exercises">No exercises yet. Add your first exercise!</p>
+        }
+      </section>
+    }
+  </div>
+}
