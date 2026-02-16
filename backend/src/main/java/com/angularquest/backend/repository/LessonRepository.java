@@ -14,4 +14,6 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
     List<Lesson> findByCategoryOrderByOrderIndexAsc(Lesson.Category category);
     
     List<Lesson> findByDifficultyOrderByOrderIndexAsc(Lesson.Difficulty difficulty);
+    
+    long countByIsPublishedTrue();
 }
