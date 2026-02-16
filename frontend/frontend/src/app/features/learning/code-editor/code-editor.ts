@@ -87,11 +87,6 @@ export class CodeEditor implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onCodeChange(code: string): void {
-    this.code = code;
-    this.codeChange.emit(code);
-  }
-
   onRunClick(): void {
     this.runCode.emit(this.code);
   }

@@ -32,10 +32,12 @@ describe('CodeEditor', () => {
     expect(component.code).toBe('console.log("test");');
   });
 
-  it('should emit codeChange when code changes', () => {
+  it('should emit codeChange when code is reset', () => {
     const spy = vi.spyOn(component.codeChange, 'emit');
-    component.onCodeChange('new code');
-    expect(spy).toHaveBeenCalledWith('new code');
+    component.initialCode = 'initial code';
+    component.code = 'modified code';
+    component.resetCode();
+    expect(spy).toHaveBeenCalledWith('initial code');
   });
 
   it('should emit runCode when run button is clicked', () => {
