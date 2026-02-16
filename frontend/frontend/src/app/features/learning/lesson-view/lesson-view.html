@@ -1,1 +1,132 @@
-<p>lesson-view works!</p>
+<div class="lesson-player">
+  @if (loading) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading lesson...</p>
+    </div>
+  } @else if (error) {
+    <div class="error-container">
+      <p class="error-message">{{ error }}</p>
+      <button class="btn-primary" routerLink="/dashboard">Back to Dashboard</button>
+    </div>
+  } @else if (lesson && currentExercise) {
+    <!-- Header Bar -->
+    <header class="lesson-header">
+      <button class="btn-exit" (click)="exitLesson()">
+        ✕ Exit
+      </button>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progressPercent"></div>
+      </div>
+      <div class="hearts-display">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          @if (hearts >= i) {
+            <span class="heart">❤️</span>
+          } @else {
+            <span class="heart-empty">🤍</span>
+          }
+        }
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="lesson-content">
+      <!-- Exercise Info -->
+      <div class="exercise-info">
+        <span class="exercise-badge">{{ getExerciseTypeLabel(currentExercise.type) }}</span>
+        <span class="exercise-points">+{{ currentExercise.points }} pts</span>
+      </div>
+
+      <!-- Question Section -->
+      <section class="question-section">
+        <h2>{{ currentExercise.title }}</h2>
+        <p class="description">{{ currentExercise.description }}</p>
+        <div class="question">
+          <p>{{ currentExercise.question }}</p>
+        </div>
+      </section>
+
+      <!-- Answer Section -->
+      <section class="answer-section">
+        @if (currentExercise.type === 'CODE_COMPLETION' || currentExercise.type === 'CODE_FROM_SCRATCH' || currentExercise.type === 'BUG_FIX') {
+          <app-code-editor
+            [initialCode]="currentExercise.starterCode || ''"
+            [language]="'typescript'"
+            (codeChange)="onCodeChange($event)">
+          </app-code-editor>
+        } @else {
+          <textarea
+            class="text-answer"
+            [(ngModel)]="userAnswer"
+            placeholder="Type your answer here..."
+            rows="4">
+          </textarea>
+        }
+      </section>
+
+      <!-- Hint Section -->
+      @if (currentExercise.hint) {
+        <section class="hint-section">
+          <button class="btn-hint" (click)="toggleHint()">
+            💡 {{ showHint ? 'Hide Hint' : 'Show Hint' }}
+          </button>
+          @if (showHint) {
+            <div class="hint-content">
+              <p>{{ currentExercise.hint }}</p>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Feedback Section -->
+      @if (isAnswerCorrect !== null) {
+        <section class="feedback-section" [class.correct]="isAnswerCorrect" [class.incorrect]="!isAnswerCorrect">
+          <div class="feedback-icon">
+            {{ isAnswerCorrect ? '✅' : '❌' }}
+          </div>
+          <div class="feedback-message">
+            <h3>{{ isAnswerCorrect ? 'Correct!' : 'Not quite...' }}</h3>
+            <p>{{ feedbackMessage }}</p>
+          </div>
+        </section>
+      }
+    </main>
+
+    <!-- Footer Actions -->
+    <footer class="lesson-footer">
+      <div class="exercise-counter">
+        {{ currentExerciseIndex + 1 }} / {{ exercises.length }}
+      </div>
+
+      <div class="action-buttons">
+        @if (currentExerciseIndex > 0) {
+          <button class="btn-secondary" (click)="previousExercise()">
+            ← Previous
+          </button>
+        }
+
+        @if (isAnswerCorrect === null) {
+          <button class="btn-primary" (click)="submitAnswer()" [disabled]="!userAnswer.trim()">
+            Check Answer
+          </button>
+        } @else if (isAnswerCorrect) {
+          <button class="btn-primary" (click)="nextExercise()">
+            {{ currentExerciseIndex < exercises.length - 1 ? 'Continue →' : 'Complete Lesson 🎉' }}
+          </button>
+        } @else {
+          <button class="btn-secondary" (click)="resetExerciseState()">
+            Try Again
+          </button>
+          <button class="btn-primary" (click)="nextExercise()">
+            Skip →
+          </button>
+        }
+      </div>
+    </footer>
+  } @else {
+    <div class="empty-state">
+      <p>No exercises found for this lesson.</p>
+      <button class="btn-primary" routerLink="/dashboard">Back to Dashboard</button>
+    </div>
+  }
+</div>
