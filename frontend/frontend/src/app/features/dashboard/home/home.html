@@ -1,20 +1,126 @@
-<div class="dashboard-container">
-  <div class="welcome-section">
-    <h1>Welcome to AngularQuest!</h1>
-    <p>Your Angular learning journey starts here.</p>
+<!-- Loading State -->
+@if (loading) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading dashboard...</p>
   </div>
+} @else {
+  <div class="dashboard-container">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-content">
+        <div class="logo">
+          <h1>🎯 AngularQuest</h1>
+        </div>
+        <div class="user-info">
+          @if (currentUser) {
+            <span class="username">{{ currentUser.username }}</span>
+          }
+          <button class="btn-logout" (click)="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
 
-  <div class="quick-actions">
-    <div class="action-card">
-      <h3>Start Learning</h3>
-      <p>Begin with interactive Angular lessons</p>
-      <a routerLink="/learning" class="btn-primary">Go to Lessons</a>
-    </div>
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <!-- Stats Section -->
+      <section class="stats-section">
+        <div class="stats-grid">
+          <!-- Level Card -->
+          <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-content">
+              <h3>Level {{ currentUser?.level }}</h3>
+              <p>{{ currentUser?.totalXp }} XP total</p>
+              <div class="xp-progress">
+                <div class="xp-bar" [style.width.%]="xpProgress"></div>
+              </div>
+              <p>{{ nextLevelXp - (currentUser?.totalXp || 0) }} XP to next level</p>
+            </div>
+          </div>
 
-    <div class="action-card">
-      <h3>View Achievements</h3>
-      <p>Track your progress and earn rewards</p>
-      <a routerLink="/gamification" class="btn-primary">View Achievements</a>
-    </div>
+          <!-- Streak Card -->
+          <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-content">
+              <h3>{{ currentUser?.currentStreak }} days</h3>
+              <p>Current streak</p>
+              <p>Best: {{ currentUser?.longestStreak }} days</p>
+            </div>
+          </div>
+
+          <!-- Lessons Completed Card -->
+          <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+              <h3>{{ completedLessonsCount }}</h3>
+              <p>Lessons completed</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hearts Section -->
+      <section class="hearts-section">
+        <div class="hearts-container">
+          <span class="heart-label">❤️ Hearts:</span>
+          <div class="hearts">
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              @if ((currentUser?.hearts || 0) >= i) {
+                <span class="heart">❤️</span>
+              } @else {
+                <span class="heart-empty">🤍</span>
+              }
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Lessons Section -->
+      <section class="lessons-section">
+        <div class="section-header">
+          <h2>Continue Learning</h2>
+          <a routerLink="/learning" class="view-all">View All Lessons →</a>
+        </div>
+
+        <div class="lessons-grid">
+          @for (lesson of recentLessons; track lesson.id) {
+            <div class="lesson-card" (click)="startLesson(lesson)">
+              <div class="lesson-thumbnail">
+                @if (lesson.thumbnailUrl) {
+                  <img [src]="lesson.thumbnailUrl" [alt]="lesson.title">
+                }
+                <span class="lesson-badge" [style.backgroundColor]="getDifficultyColor(lesson.difficulty)">
+                  {{ lesson.difficulty }}
+                </span>
+              </div>
+              <div class="lesson-content">
+                <h3>{{ lesson.title }}</h3>
+                <p>{{ lesson.description }}</p>
+                <div class="lesson-meta">
+                  <span class="meta-item">
+                    <span class="icon">⏱️</span>
+                    {{ lesson.estimatedMinutes }} min
+                  </span>
+                  <span class="meta-item">
+                    <span class="icon">⭐</span>
+                    {{ lesson.xpReward }} XP
+                  </span>
+                  <span class="meta-item">
+                    <span class="icon">📝</span>
+                    {{ lesson.exerciseCount }} exercises
+                  </span>
+                </div>
+                <div class="lesson-footer">
+                  <span class="lesson-status" [class]="getStatusBadgeClass(lesson.userStatus)">
+                    {{ lesson.userStatus | lowercase }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </main>
   </div>
-</div>
+}
